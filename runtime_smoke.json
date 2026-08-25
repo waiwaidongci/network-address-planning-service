@@ -1,0 +1,11 @@
+{
+  "project_intro": "基于 Go 实现的网络地址规划 Web 项目，一款后端服务，完成前缀管理、地址分配与租约生命周期控制。",
+  "mode": "service",
+  "start": "go run ./cmd/ipamd",
+  "env": {
+    "IPAM_ADDR": "127.0.0.1:18092"
+  },
+  "ready_url": "http://127.0.0.1:18092/console/",
+  "ready_status": [200],
+  "startup_timeout": 20
+}
