@@ -1,0 +1,11 @@
+:root { font-family: Inter, system-ui, sans-serif; color: #18212b; background: #f5f7f8; }
+body { margin: 0; }
+header { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; background: #17324d; color: white; }
+main { max-width: 1040px; margin: 40px auto; padding: 0 24px; }
+h1 { font-size: 28px; letter-spacing: 0; margin-bottom: 8px; }
+p, span { color: #607080; }
+header span { color: #dce8f2; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+article { border: 1px solid #d6dde3; border-radius: 6px; padding: 20px; background: white; display: grid; gap: 14px; }
+article strong { font-size: 30px; }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } header { padding: 0 16px; } }

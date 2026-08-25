@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS change_events; DROP TABLE IF EXISTS conflict_events; DROP TABLE IF EXISTS reservations; DROP TABLE IF EXISTS leases; DROP TABLE IF EXISTS prefixes; DROP TABLE IF EXISTS address_spaces;
