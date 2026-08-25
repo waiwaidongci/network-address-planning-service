@@ -1,0 +1,27 @@
+openapi: 3.0.3
+info:
+  title: IPAM Service API
+  version: 1.0.0
+paths:
+  /healthz:
+    get: {responses: {'200': {description: OK}}}
+  /readyz:
+    get: {responses: {'200': {description: Ready}, '503': {description: Not ready}}}
+  /metrics:
+    get: {responses: {'200': {description: Prometheus metrics}}}
+  /api/v1/spaces:
+    get: {summary: List address spaces, responses: {'200': {description: Space list}}}
+    post: {summary: Create address space, responses: {'201': {description: Created}, '422': {description: Validation error}}}
+  /api/v1/prefixes:
+    get: {summary: List prefixes, responses: {'200': {description: Prefix list}}}
+    post: {summary: Create prefix, responses: {'201': {description: Created}, '422': {description: Overlap or validation error}}}
+  /api/v1/leases:
+    get: {summary: List leases, responses: {'200': {description: Lease list}}}
+  /api/v1/prefixes/{id}/allocate:
+    post: {summary: Allocate lease, responses: {'201': {description: Allocated}, '409': {description: No free address}}}
+  /api/v1/leases/{id}/renew:
+    post: {summary: Renew lease, responses: {'200': {description: Renewed}, '409': {description: Invalid state}}}
+  /api/v1/leases/{id}/release:
+    post: {summary: Release lease, responses: {'200': {description: Released}, '409': {description: Invalid state}}}
+  /api/v1/conflicts/scan:
+    post: {summary: Scan overlaps, responses: {'200': {description: Conflict list}}}
