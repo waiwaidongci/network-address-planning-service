@@ -1,0 +1,15 @@
+services:
+  ipamd:
+    build: ..
+    ports: ["8092:8092"]
+    environment:
+      IPAM_PORT: "8092"
+      IPAM_ENV: "docker"
+    restart: unless-stopped
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ipam
+      POSTGRES_USER: ipam
+      POSTGRES_PASSWORD: ipam
+    ports: ["5432:5432"]
