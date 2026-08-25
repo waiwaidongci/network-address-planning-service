@@ -58,7 +58,6 @@ func (h *Handler) apply(w http.ResponseWriter, r *http.Request) {
 		h.writeError(w, err)
 		return
 	}
-	stored.State = StateActive
 	respond(w, http.StatusOK, stored.Clone())
 }
 

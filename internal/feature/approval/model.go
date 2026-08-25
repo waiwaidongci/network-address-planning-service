@@ -101,9 +101,6 @@ func nextState(from State, command Command) (State, bool) {
 		if command == CommandSubmit {
 			return StateReview, true
 		}
-		if command == CommandActivate {
-			return StateActive, true
-		}
 		if command == CommandCancel {
 			return StateCancelled, true
 		}
@@ -123,10 +120,6 @@ func nextState(from State, command Command) (State, bool) {
 		}
 		if command == CommandCancel {
 			return StateCancelled, true
-		}
-	case StateRejected:
-		if command == CommandApprove {
-			return StateApproved, true
 		}
 	}
 	return "", false

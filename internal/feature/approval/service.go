@@ -122,15 +122,6 @@ func (s *Service) Apply(ctx context.Context, id string, command Command, actor s
 	}
 	next, err := current.Transition(command, actor, s.now())
 	if err != nil {
-		failed := current.Clone()
-		failed.State = StateRejected
-		failed.Version++
-		failed.UpdatedAt = s.now()
-		failed.History = append(failed.History, TransitionEvent{
-			From: current.State, To: failed.State, Command: command,
-			Actor: actor, At: failed.UpdatedAt, Version: failed.Version,
-		})
-		_, _ = s.repo.Save(ctx, failed, current.Version)
 		return Request{}, fmt.Errorf("apply approval command: %w", err)
 	}
 	stored, err := s.repo.Save(ctx, next, current.Version)
