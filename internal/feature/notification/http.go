@@ -68,7 +68,8 @@ func (h *Handler) deliver(w http.ResponseWriter, r *http.Request) {
 }
 
 func retryAfterFrom(err error) time.Duration {
-	if deliveryError, ok := err.(*DeliveryError); ok {
+	var deliveryError *DeliveryError
+	if errors.As(err, &deliveryError) {
 		return deliveryError.RetryAfter
 	}
 	return 0

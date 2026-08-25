@@ -85,15 +85,15 @@ func (s *Service) Deliver(ctx context.Context, notification Notification) (Recei
 		}
 		failure := withAttempt(err, attempt)
 		if errors.Is(failure, context.Canceled) || errors.Is(failure, context.DeadlineExceeded) || ctx.Err() != nil {
-				if ctxErr := ctx.Err(); ctxErr != nil && !errors.Is(failure, ctxErr) {
-					failure = &DeliveryError{Operation: "send", Attempt: attempt, Err: ctxErr}
-				}
-				return receipt, fmt.Errorf("deliver notification: %v", failure)
-		}
-			delay, retry := s.policy.Next(attempt, failure)
-			if !retry {
-				return receipt, fmt.Errorf("deliver notification: %v", failure)
+			if ctxErr := ctx.Err(); ctxErr != nil && !errors.Is(failure, ctxErr) {
+				failure = &DeliveryError{Operation: "send", Attempt: attempt, Err: ctxErr}
 			}
+			return receipt, fmt.Errorf("deliver notification: %w", failure)
+		}
+		delay, retry := s.policy.Next(attempt, failure)
+		if !retry {
+			return receipt, fmt.Errorf("deliver notification: %w", failure)
+		}
 		if err := s.wait(ctx, delay); err != nil {
 			return receipt, fmt.Errorf("wait before notification retry: %w", err)
 		}

@@ -40,20 +40,27 @@ func (e *DeliveryError) Error() string {
 }
 
 func (e *DeliveryError) Unwrap() error {
-	return nil
+	if e == nil {
+		return nil
+	}
+	return e.Err
 }
 
 func (e *DeliveryError) Is(target error) bool {
 	if e == nil {
 		return false
 	}
-	if target == ErrRateLimited && e.RetryAfter > 0 {
-		return true
+	switch target {
+	case ErrRateLimited:
+		// A rate-limited delivery is classified by the RateLimited constructor,
+		// not by whether the server happened to include a Retry-After value.
+		// RetryAfter may be zero when the upstream omitted the header.
+		return e.Err == ErrRateLimited || (e.RetryAfter > 0)
+	case ErrPermanentDelivery:
+		return e.Permanent
+	default:
+		return false
 	}
-	if target == ErrPermanentDelivery && e.Permanent {
-		return true
-	}
-	return false
 }
 
 func RateLimited(err error, retryAfter time.Duration) *DeliveryError {
@@ -85,11 +92,20 @@ func (p RetryPolicy) Next(attempt int, err error) (time.Duration, bool) {
 	if maxAttempts < 1 {
 		maxAttempts = 1
 	}
-	if attempt >= maxAttempts || err == nil || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+	if attempt >= maxAttempts || err == nil {
 		return 0, false
 	}
+	// Context cancellation and deadline exceed are never retryable: the
+	// caller is no longer waiting for the result.
+	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		return 0, false
+	}
+	// Permanent delivery failures must not be retried.
 	var deliveryError *DeliveryError
 	if errors.As(err, &deliveryError) {
+		if deliveryError.Permanent {
+			return 0, false
+		}
 		if deliveryError.RetryAfter > 0 {
 			return deliveryError.RetryAfter, true
 		}
